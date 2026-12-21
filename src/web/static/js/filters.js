@@ -1,6 +1,7 @@
 import { $, el } from "./dom.js";
 import { api, run, toast } from "./api.js";
 import { Editor, change } from "./editor.js";
+import { morph } from "./morph.js";
 import { button, field, grid, panel, rowsPanel } from "./form.js";
 import { SortableTable } from "./sort.js";
 import { ago } from "./util.js";
@@ -104,7 +105,8 @@ function updateStatusCells() {
   const since = (secs) => `${ago(Math.max(0, Math.round(Date.now() / 1000 - secs)))} ago`;
   for (const [url, { rules, updated }] of statusCells) {
     const status = listStatus.get(url);
-    rules.replaceChildren(
+    morph(
+      rules,
       status ? status.rules.toLocaleString() : "–",
       status?.unsupported
         ? el("span", {
@@ -113,7 +115,8 @@ function updateStatusCells() {
           }, ` · ${status.unsupported.toLocaleString()} skipped`)
         : "",
     );
-    updated.replaceChildren(
+    morph(
+      updated,
       !status
         ? el("span", { class: "muted" }, "after saving")
         : status.error

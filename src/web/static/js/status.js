@@ -1,17 +1,19 @@
 import { $, el, icon } from "./dom.js";
 import { api } from "./api.js";
+import { morph, setText } from "./morph.js";
 import { renderNtp } from "./ntp.js";
 import { ago } from "./util.js";
 
 export async function loadStatus() {
   const status = await api("GET", "/api/status");
-  $("#node").textContent = `${status.node} · ${status.role}`;
-  $("#badges").replaceChildren(
+  setText($("#node"), `${status.node} · ${status.role}`);
+  morph(
+    $("#badges"),
     el("span", {}, `config r${status.config.revision}`),
     el("span", {}, `${status.leases_active} active leases`),
   );
   const self = sideItem(status.serving ? "ok" : "warn", status.node, status.serving ? "serving DHCP" : "standing by");
-  $("#peers").replaceChildren(self, ...status.peers.map(peerItem));
+  morph($("#peers"), self, ...status.peers.map(peerItem));
   renderNtp(status.ntp, status.ntp_sources);
   renderAlerts(status);
   return status;
@@ -29,7 +31,7 @@ function renderAlerts(status) {
     const pending = status.restart_pending.map((name) => RESTART_LABELS[name] ?? name).join(", ");
     alerts.push(alert("", "rotate-ccw", `Saved but not in use yet: ${pending}. Restart gerty on ${status.node} to apply.`));
   }
-  $("#alerts").replaceChildren(...alerts);
+  morph($("#alerts"), ...alerts);
   $("#alerts").hidden = alerts.length === 0;
 }
 

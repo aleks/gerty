@@ -3,6 +3,7 @@ import { api, run } from "./api.js";
 import { hourlyChart } from "./chart.js";
 import { change } from "./editor.js";
 import { quickRule } from "./filters.js";
+import { morph, setText } from "./morph.js";
 import { SortableTable } from "./sort.js";
 import { responsiveTable } from "./table.js";
 import { ago } from "./util.js";
@@ -35,9 +36,9 @@ export async function loadQueries() {
     else $("#dns-chart").replaceChildren((chart = hourlyChart(stats.hours)));
   }
   renderUpstreams(stats);
-  $("#top-domains").replaceChildren(topTable(stats.top_domains.map((d) => [d.name, d.count, actionButton("ban", "Block", "danger", () => quickRule("block", d.name))])));
-  $("#top-blocked").replaceChildren(topTable(stats.top_blocked.map((d) => [d.name, d.count, actionButton("circle-check", "Allow", "secondary", () => quickRule("allow", d.name))])));
-  $("#top-clients").replaceChildren(topTable(stats.top_clients.map((c) => [clientName(c), c.count, null])));
+  morph($("#top-domains"), topTable(stats.top_domains.map((d) => [d.name, d.count, actionButton("ban", "Block", "danger", () => quickRule("block", d.name))])));
+  morph($("#top-blocked"), topTable(stats.top_blocked.map((d) => [d.name, d.count, actionButton("circle-check", "Allow", "secondary", () => quickRule("allow", d.name))])));
+  morph($("#top-clients"), topTable(stats.top_clients.map((c) => [clientName(c), c.count, null, c.ip])));
 }
 
 let protectionKey = "";
@@ -57,7 +58,7 @@ function renderProtection(status) {
       : [actionButton("play", "Turn on", "", () => protect({ enabled: true }))];
   const state = el("span", { class: "state" }, "Blocking ", el("strong", { class: kind }, word), detail);
   const key = `${word}:${status.blocking}`;
-  if (key === protectionKey) return $("#protection .state").replaceWith(state);
+  if (key === protectionKey) return morph($("#protection .state"), ...state.childNodes);
   protectionKey = key;
   $("#protection").replaceChildren(state, ...actions);
 }
@@ -88,7 +89,8 @@ function percent(part, total) {
 }
 
 function renderTiles({ counts, avg_upstream_ms }) {
-  $("#dns-tiles").replaceChildren(
+  morph(
+    $("#dns-tiles"),
     tile("activity", "Queries", counts.total.toLocaleString(), "last 24 hours"),
     tile("shield-x", "Blocked", counts.blocked.toLocaleString(), percent(counts.blocked, counts.total)),
     tile("replace", "Rewritten", counts.rewritten.toLocaleString(), percent(counts.rewritten, counts.total)),
@@ -105,9 +107,12 @@ function size(bytes) {
 function renderUpstreams(stats) {
   lastStats = stats;
   const { upstreams, cache } = stats;
-  $("#cache-status").textContent = cache.capacity_bytes
-    ? `Cache: ${cache.entries.toLocaleString()} answers, ${size(cache.used_bytes)} of ${size(cache.capacity_bytes)}, ${percent(cache.hits, cache.hits + cache.misses)} hits`
-    : "Cache disabled";
+  setText(
+    $("#cache-status"),
+    cache.capacity_bytes
+      ? `Cache: ${cache.entries.toLocaleString()} answers, ${size(cache.used_bytes)} of ${size(cache.capacity_bytes)}, ${percent(cache.hits, cache.hits + cache.misses)} hits`
+      : "Cache disabled",
+  );
   const address = (u) => [el("span", { class: "mono" }, u.address), u.domain ? el("span", { class: "muted" }, ` for ${u.domain}`) : null];
   const tag = (u) => (u.preferred ? badge("preferred", "ok") : u.healthy ? null : badge("failing", "bad"));
   const latency = (u) => (u.avg_ms == null ? "–" : `${u.avg_ms.toFixed(1)} ms`);
@@ -118,6 +123,7 @@ function renderUpstreams(stats) {
     card: (u) => [address(u), tag(u), `${latency(u)} · ${u.answered.toLocaleString()} answered · ${u.failed.toLocaleString()} failed`],
     empty: "No upstreams configured; names outside the local zones are refused.",
     sorter: upstreamSorter,
+    key: (u) => `${u.address} ${u.domain ?? ""}`,
   });
 }
 
@@ -144,10 +150,10 @@ function topTable(rows) {
     el(
       "tbody",
       {},
-      ...rows.map(([name, count, action]) =>
+      ...rows.map(([name, count, action, key = name]) =>
         el(
           "tr",
-          {},
+          { "data-key": key },
           el("td", { class: "name" }, el("span", {}, name), shareBar(count / max)),
           el("td", { class: "num" }, count.toLocaleString()),
           el("td", {}, action),

@@ -30,6 +30,7 @@ export function renderNodes(status) {
     card: (n) => [[name(n), actions(n)], state(n), [n.role, dhcp(n), n.self ? null : `seen ${lastSeen(n)}`].filter(Boolean).join(" · ")],
     empty: "",
     sorter,
+    key: (n) => (n.self ? "self" : n.url),
   });
 }
 

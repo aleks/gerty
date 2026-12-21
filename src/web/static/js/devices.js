@@ -1,5 +1,6 @@
 import { $, badge, el } from "./dom.js";
 import { api } from "./api.js";
+import { morph, setText } from "./morph.js";
 import { SortableTable } from "./sort.js";
 import { ago, ipToInt } from "./util.js";
 
@@ -16,9 +17,9 @@ export async function loadDevices() {
 function renderVendorStatus({ prefixes, updated_at, error }) {
   const node = $("#vendor-status");
   node.classList.toggle("warn", Boolean(error));
-  if (error) node.textContent = `The vendor list could not be updated: ${error}${prefixes ? "" : ". Vendors stay empty until it can."}`;
-  else if (!prefixes) node.textContent = "The vendor list has not been downloaded yet.";
-  else node.textContent = `Vendors from the IEEE registry as of ${new Date(updated_at * 1000).toLocaleDateString()}.`;
+  if (error) setText(node, `The vendor list could not be updated: ${error}${prefixes ? "" : ". Vendors stay empty until it can."}`);
+  else if (!prefixes) setText(node, "The vendor list has not been downloaded yet.");
+  else setText(node, `Vendors from the IEEE registry as of ${new Date(updated_at * 1000).toLocaleDateString()}.`);
 }
 
 function vendor(device) {
@@ -44,7 +45,7 @@ export function renderDevices() {
     .map((d) =>
       el(
         "tr",
-        { class: d.online ? "" : "inactive" },
+        { class: d.online ? "" : "inactive", "data-key": d.mac },
         el(
           "td",
           {},
@@ -63,6 +64,6 @@ export function renderDevices() {
         el("td", {}, d.online ? badge("online", "ok") : since(d.last_seen)),
       ),
     );
-  $("#device-rows").replaceChildren(...rows);
+  morph($("#device-rows"), ...rows);
   $("#device-empty").hidden = rows.length > 0;
 }

@@ -15,6 +15,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("leases.js", include_str!("static/js/leases.js")),
     ("login.js", include_str!("static/js/login.js")),
     ("main.js", include_str!("static/js/main.js")),
+    ("morph.js", include_str!("static/js/morph.js")),
     ("node.js", include_str!("static/js/node.js")),
     (
         "notifications.js",

@@ -1,4 +1,5 @@
 import { $, el } from "./dom.js";
+import { morph } from "./morph.js";
 import { api, run } from "./api.js";
 import { change } from "./editor.js";
 import { button } from "./form.js";
@@ -45,7 +46,7 @@ export function renderLeases() {
       const remaining = l.expires_at - snapshot.now;
       return el(
         "tr",
-        { class: active ? "" : "inactive" },
+        { class: active ? "" : "inactive", "data-key": l.ip },
         el("td", { class: "mono" }, l.ip),
         el("td", { class: "mono" }, l.mac),
         el("td", {}, l.hostname || ""),
@@ -59,7 +60,7 @@ export function renderLeases() {
         ),
       );
     });
-  $("#lease-rows").replaceChildren(...rows);
+  morph($("#lease-rows"), ...rows);
   $("#lease-empty").hidden = rows.length > 0;
 }
 

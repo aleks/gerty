@@ -1,4 +1,5 @@
 import { $, badge, el } from "./dom.js";
+import { morph } from "./morph.js";
 import { SortableTable } from "./sort.js";
 import { responsiveTable } from "./table.js";
 import { ago } from "./util.js";
@@ -39,7 +40,7 @@ function renderSummary(ntp, sources) {
         ["Root dispersion", ms(ntp.root_dispersion * 1000)],
       ]
     : [["Status", sources.some((s) => s.state === "candidate") ? "the sources disagree; clients are told to ignore this server" : "not synchronised yet; clients are told to ignore this server"]];
-  $("#ntp").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))]));
+  morph($("#ntp"), ...rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))]));
 }
 
 function renderSources(sources) {
@@ -56,6 +57,7 @@ function renderSources(sources) {
     ],
     empty: "No servers or pools configured.",
     sorter,
+    key: (s) => s.address ?? s.name,
   });
 }
 
