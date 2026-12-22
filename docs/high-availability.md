@@ -35,6 +35,7 @@ Use one primary: two primaries both serve.
 
 - **Leases** are pushed to all peers on every change. A peer that was unreachable gets a full exchange when it answers again. Per IP, the newest change wins
 - **Config**: everything except `[node]` is one versioned document. Every edit raises its revision, and the highest revision replaces the others as a whole. Edits made to the file by hand are picked up on the next start
+- **Devices**: every node lists the devices behind the leases it knows. Removing one removes it on all peers in sync at that moment; on a peer that was unreachable, remove it again
 
 Replication is asynchronous: a lease acknowledged just before the primary dies may be unknown to the standby until the client rebinds.
 

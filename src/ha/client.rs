@@ -12,9 +12,10 @@ use super::auth::{
     HDR_NODE, HDR_NONCE, HDR_PORT, HDR_SIG, HDR_TS, PeerKey, Signed, new_nonce, sign,
     verify_response,
 };
-use super::protocol::{CONFIG_PATH, LEASES_PATH, MAX_BODY, STATUS_PATH};
+use super::protocol::{CONFIG_PATH, LEASES_PATH, MAX_BODY, REMOVED_DEVICES_PATH, STATUS_PATH};
 use crate::config::SharedConfig;
 use crate::leases::Lease;
+use crate::mac::MacAddr;
 use crate::util::http::read_capped;
 use crate::util::now_secs;
 
@@ -117,6 +118,10 @@ impl PeerClient {
 
     pub async fn push_leases(&self, base: &str, leases: &[Lease]) -> Result<()> {
         self.post(base, LEASES_PATH, leases).await
+    }
+
+    pub async fn push_removed_devices(&self, base: &str, macs: &[MacAddr]) -> Result<()> {
+        self.post(base, REMOVED_DEVICES_PATH, macs).await
     }
 
     pub async fn config(&self, base: &str) -> Result<SharedConfig> {

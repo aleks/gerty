@@ -1,6 +1,6 @@
 # API
 
-The web UI uses a JSON API at `https://<node>:8067/api/`, which scripts can use too. Changes to leases, reservations and settings reach the other nodes like edits in the UI.
+The web UI uses a JSON API at `https://<node>:8067/api/`, which scripts can use too. Changes to leases, devices, reservations and settings reach the other nodes like edits in the UI.
 
 ## Authentication
 
@@ -40,7 +40,8 @@ curl -k -u admin:… -X PUT -H 'Content-Type: application/json' \
 | POST | `/api/leases/{ip}/reserve` | turn a lease into a reservation |
 | GET/PUT | `/api/reservations` | list / upsert by MAC |
 | DELETE | `/api/reservations/{mac}` | delete a reservation |
-| GET | `/api/devices` | every device that ever held a lease |
+| GET | `/api/devices` | every device that ever held a lease and wasn't removed |
+| DELETE | `/api/devices/{mac}` | remove an offline device; it is listed again, as new, once it gets another lease |
 | GET/PUT | `/api/settings` | shared config without reservations, filtering and notifications |
 | GET/PUT | `/api/config` | the whole shared config as TOML, without a revision check; password and metrics token come out empty, and stay unchanged if left empty |
 | GET | `/api/dhcp/servers?cidr=` | the DNS and NTP servers clients in a subnet get: the answering node, and every node's addresses with why each is or isn't offered in `"cluster"` mode |

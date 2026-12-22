@@ -21,7 +21,7 @@ use tokio::net::TcpListener;
 use tokio_rustls::rustls::ServerConfig;
 use tracing::info;
 
-use crate::ha::protocol::{CONFIG_PATH, LEASES_PATH, MAX_BODY, STATUS_PATH};
+use crate::ha::protocol::{CONFIG_PATH, LEASES_PATH, MAX_BODY, REMOVED_DEVICES_PATH, STATUS_PATH};
 use crate::state::AppState;
 
 pub use auth::SessionKey;
@@ -78,6 +78,7 @@ fn admin_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
         .route("/api/leases/{ip}", delete(api::leases::release))
         .route("/api/leases/{ip}/reserve", post(api::leases::reserve))
         .route("/api/devices", get(api::devices::list))
+        .route("/api/devices/{mac}", delete(api::devices::remove))
         .route(
             "/api/reservations",
             get(api::reservations::list).put(api::reservations::upsert),
@@ -135,6 +136,7 @@ fn peer_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
     Router::new()
         .route(STATUS_PATH, get(peer::status))
         .route(LEASES_PATH, get(peer::leases).post(peer::receive_leases))
+        .route(REMOVED_DEVICES_PATH, post(peer::receive_removed_devices))
         .route(CONFIG_PATH, get(peer::config).post(peer::receive_config))
         .route_layer(from_fn_with_state(state, auth::peer))
         .layer(DefaultBodyLimit::max(MAX_BODY))

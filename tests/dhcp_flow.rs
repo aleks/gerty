@@ -8,6 +8,7 @@ use dhcproto::{Decodable, Encodable};
 use gerty::config::{Reservation, Servers};
 use gerty::dhcp::handle;
 use gerty::leases::LeaseState;
+use gerty::mac::MacAddr;
 use ipnet::Ipv4Net;
 
 #[test]
@@ -325,4 +326,21 @@ fn leased_devices_are_inventoried_and_counted() {
     };
     assert_eq!(count(MessageType::Discover), 2);
     assert_eq!(count(MessageType::Ack), 2);
+}
+
+#[test]
+fn only_offline_devices_can_be_removed() {
+    let state = setup();
+    let ip = lease_ip(&state, mac(1), None);
+    let device = MacAddr(mac(1));
+    assert!(state.remove_device(device).is_err());
+    assert!(state.inventory.contains(device));
+
+    let lease = state.leases.get(ip).unwrap();
+    state.commit_lease(lease.released(0));
+    state.remove_device(device).unwrap();
+    assert!(state.inventory.is_empty());
+
+    lease_ip(&state, mac(1), None);
+    assert!(state.inventory.contains(device));
 }

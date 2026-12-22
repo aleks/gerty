@@ -19,7 +19,7 @@ use crate::util::{atomic_write, read, write};
 
 const DEVICES_FILE: &str = "devices.json";
 const BROKEN_FILE: &str = "devices.json.broken";
-/// New devices are saved soon, so a restart doesn't report them again.
+/// Additions and removals are saved soon, so a restart doesn't undo them.
 const SAVE_DELAY: Duration = Duration::from_secs(30);
 /// Renewals only move `last_seen`; that can wait, which spares SD cards.
 const LAZY_SAVE_DELAY: Duration = Duration::from_secs(15 * 60);
@@ -37,12 +37,12 @@ pub struct Device {
     pub hostname: Option<String>,
 }
 
-/// Every device that ever held a lease, learned from local and replicated leases alike.
+/// Devices learned from local and replicated leases alike, until they are removed.
 pub struct Inventory {
     path: PathBuf,
     devices: RwLock<BTreeMap<MacAddr, Device>>,
     changed: Notify,
-    added: Notify,
+    save_soon: Notify,
     pub vendors: Vendors,
 }
 
@@ -65,7 +65,7 @@ impl Inventory {
             path,
             devices: RwLock::new(devices),
             changed: Notify::new(),
-            added: Notify::new(),
+            save_soon: Notify::new(),
             vendors: Vendors::open(state_dir),
         }
     }
@@ -78,9 +78,22 @@ impl Inventory {
         let new = see(&mut write(&self.devices), lease);
         self.changed.notify_one();
         if new.is_some() {
-            self.added.notify_one();
+            self.save_soon.notify_one();
         }
         new
+    }
+
+    pub fn contains(&self, mac: MacAddr) -> bool {
+        read(&self.devices).contains_key(&mac)
+    }
+
+    pub fn remove(&self, mac: MacAddr) -> bool {
+        let removed = write(&self.devices).remove(&mac).is_some();
+        if removed {
+            self.changed.notify_one();
+            self.save_soon.notify_one();
+        }
+        removed
     }
 
     pub fn list(&self) -> Vec<Device> {
@@ -104,7 +117,7 @@ impl Inventory {
         loop {
             self.changed.notified().await;
             tokio::select! {
-                () = self.added.notified() => tokio::time::sleep(SAVE_DELAY).await,
+                () = self.save_soon.notified() => tokio::time::sleep(SAVE_DELAY).await,
                 () = tokio::time::sleep(LAZY_SAVE_DELAY) => {}
             }
             if let Err(e) = tokio::task::block_in_place(|| self.save()) {
@@ -222,6 +235,21 @@ mod tests {
         std::fs::write(dir.join(DEVICES_FILE), "{ not json").unwrap();
         assert_eq!(Inventory::open(&dir, &LeaseTable::default()).len(), 0);
         assert!(dir.join(BROKEN_FILE).exists());
+    }
+
+    #[test]
+    fn removed_devices_stay_away_until_their_next_lease() {
+        let dir = temp_dir("remove");
+        let inventory = Inventory::open(&dir, &LeaseTable::default());
+        let device = lease(1, 5, None, 100);
+        inventory.observe(&device);
+        assert!(inventory.remove(device.mac));
+        assert!(!inventory.remove(device.mac));
+
+        inventory.save().unwrap();
+        let reopened = Inventory::open(&dir, &LeaseTable::default());
+        assert!(reopened.is_empty());
+        assert!(reopened.observe(&lease(1, 5, None, 200)).is_some());
     }
 
     #[test]

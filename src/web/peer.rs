@@ -2,12 +2,13 @@ use std::sync::Arc;
 
 use axum::Json;
 use axum::extract::State;
-use tracing::info;
+use tracing::{debug, info};
 
 use super::error::ApiResult;
 use crate::config::SharedConfig;
 use crate::ha::PeerInfo;
 use crate::leases::Lease;
+use crate::mac::MacAddr;
 use crate::state::AppState;
 
 pub async fn status(State(state): State<Arc<AppState>>) -> Json<PeerInfo> {
@@ -23,6 +24,18 @@ pub async fn receive_leases(
     Json(leases): Json<Vec<Lease>>,
 ) -> Json<()> {
     state.merge_leases(leases);
+    Json(())
+}
+
+pub async fn receive_removed_devices(
+    State(state): State<Arc<AppState>>,
+    Json(macs): Json<Vec<MacAddr>>,
+) -> Json<()> {
+    for mac in macs {
+        if let Err(e) = state.forget_device(mac) {
+            debug!("keeping a device a peer removed: {e:#}");
+        }
+    }
     Json(())
 }
 

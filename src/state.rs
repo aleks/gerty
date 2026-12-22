@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use tokio::sync::{mpsc, watch};
 use tracing::info;
 
@@ -14,11 +14,12 @@ use crate::ha::HaState;
 use crate::ha::auth::{PeerKey, ReplayGuard};
 use crate::inventory::Inventory;
 use crate::leases::{Lease, LeaseStore};
+use crate::mac::MacAddr;
 use crate::notify::{Notice, Notifier};
 use crate::ntp::clock::ClockState;
 use crate::ntp::source::SourceBoard;
 use crate::problems::Problems;
-use crate::util::{atomic_write, lock, read, write};
+use crate::util::{atomic_write, lock, now_secs, read, write};
 use crate::web::SessionKey;
 
 pub const LEASE_FILE: &str = "leases.jsonl";
@@ -33,7 +34,7 @@ pub struct AppState {
     pub started_node: NodeConfig,
     pub leases: LeaseStore,
     pub inventory: Inventory,
-    lease_updates: mpsc::UnboundedSender<Lease>,
+    peer_updates: mpsc::UnboundedSender<PeerUpdate>,
     pub dhcp: DhcpRuntime,
     pub ha: HaState,
     pub clock: ClockState,
@@ -49,10 +50,15 @@ pub struct AppState {
     pub problems: Problems,
 }
 
-pub type LeaseUpdates = mpsc::UnboundedReceiver<Lease>;
+pub enum PeerUpdate {
+    Lease(Lease),
+    DeviceRemoved(MacAddr),
+}
+
+pub type PeerUpdates = mpsc::UnboundedReceiver<PeerUpdate>;
 
 impl AppState {
-    pub fn new(config_path: PathBuf, mut config: Config) -> Result<(Arc<Self>, LeaseUpdates)> {
+    pub fn new(config_path: PathBuf, mut config: Config) -> Result<(Arc<Self>, PeerUpdates)> {
         if take_local_edits(&mut config)? {
             save(&config_path, &config)?;
         }
@@ -60,7 +66,7 @@ impl AppState {
         let inventory = Inventory::open(&config.node.state_dir, &leases.read());
         let sessions = SessionKey::load_or_create(&config.node.state_dir)?;
         let ha = HaState::new(&config.node.peers());
-        let (lease_updates, lease_updates_rx) = mpsc::unbounded_channel();
+        let (peer_updates, peer_updates_rx) = mpsc::unbounded_channel();
         let filter = FilterEngine::new(&config.shared.filtering);
         let forwarder = Forwarder::new(&config.shared.dns);
         let secret = config.node.peer_secret();
@@ -75,7 +81,7 @@ impl AppState {
             config_changed: watch::Sender::new(()),
             leases,
             inventory,
-            lease_updates,
+            peer_updates,
             dhcp: DhcpRuntime::default(),
             ha,
             clock: ClockState::default(),
@@ -89,7 +95,7 @@ impl AppState {
             notifier: Notifier::new()?,
             problems: Problems::default(),
         };
-        Ok((Arc::new(state), lease_updates_rx))
+        Ok((Arc::new(state), peer_updates_rx))
     }
 
     pub fn config(&self) -> Arc<Config> {
@@ -112,7 +118,26 @@ impl AppState {
             let notice = Notice::new_device(&device, vendors.lookup(device.mac));
             self.notifier.send(&config.shared.notifications, notice);
         }
-        let _ = self.lease_updates.send(lease);
+        let _ = self.peer_updates.send(PeerUpdate::Lease(lease));
+    }
+
+    pub fn remove_device(&self, mac: MacAddr) -> Result<()> {
+        self.forget_device(mac)?;
+        let _ = self.peer_updates.send(PeerUpdate::DeviceRemoved(mac));
+        Ok(())
+    }
+
+    /// Online devices stay: they would be back, and reported as new, with their next renewal.
+    pub fn forget_device(&self, mac: MacAddr) -> Result<()> {
+        // Held until the device is gone, so that it can't get a lease in between.
+        let leases = self.leases.read();
+        let now = now_secs();
+        ensure!(
+            !leases.with_mac(mac).any(|l| l.is_active(now)),
+            "{mac} is online; only offline devices can be removed"
+        );
+        self.inventory.remove(mac);
+        Ok(())
     }
 
     pub fn notify(&self, notice: Notice) {

@@ -9,6 +9,7 @@ use crate::util::{concrete_addrs, host_ipv4s, now_ms};
 
 pub const STATUS_PATH: &str = "/api/peer/status";
 pub const LEASES_PATH: &str = "/api/peer/leases";
+pub const REMOVED_DEVICES_PATH: &str = "/api/peer/devices/removed";
 pub const CONFIG_PATH: &str = "/api/peer/config";
 pub const MAX_BODY: usize = 32 * 1024 * 1024;
 

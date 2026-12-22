@@ -1,5 +1,6 @@
 import { $, badge, el } from "./dom.js";
-import { api } from "./api.js";
+import { api, run } from "./api.js";
+import { button } from "./form.js";
 import { morph, setText } from "./morph.js";
 import { SortableTable } from "./sort.js";
 import { ago, ipToInt } from "./util.js";
@@ -31,7 +32,7 @@ function matches(device, filter) {
 }
 
 const table = new SortableTable(
-  [(d) => d.hostname, vendor, (d) => ipToInt(d.ip), (d) => d.mac, (d) => d.first_seen, (d) => (d.online ? Infinity : d.last_seen)],
+  [(d) => d.hostname, vendor, (d) => ipToInt(d.ip), (d) => d.mac, (d) => d.first_seen, (d) => (d.online ? Infinity : d.last_seen), null],
   { column: 5, descending: true },
   () => renderDevices(),
 ).attach($("#device-rows").closest("table"));
@@ -62,8 +63,18 @@ export function renderDevices() {
         el("td", { class: "mono" }, d.mac),
         el("td", {}, since(d.first_seen)),
         el("td", {}, d.online ? badge("online", "ok") : since(d.last_seen)),
+        el("td", {}, d.online ? null : button("trash-2", "Remove", { class: "danger", onclick: () => remove(d) })),
       ),
     );
   morph($("#device-rows"), ...rows);
   $("#device-empty").hidden = rows.length > 0;
+}
+
+function remove(device) {
+  const name = device.hostname ? `${device.hostname} (${device.mac})` : device.mac;
+  if (!confirm(`Remove ${name}?`)) return;
+  run(async () => {
+    await api("DELETE", `/api/devices/${encodeURIComponent(device.mac)}`);
+    await loadDevices();
+  }, `Removed ${name}`);
 }

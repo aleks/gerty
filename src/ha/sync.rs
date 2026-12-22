@@ -9,8 +9,10 @@ use tracing::{debug, info, warn};
 use super::client::PeerClient;
 use super::clock;
 use crate::config::Meta;
+use crate::leases::Lease;
+use crate::mac::MacAddr;
 use crate::notify::Notice;
-use crate::state::{AppState, LeaseUpdates};
+use crate::state::{AppState, PeerUpdate, PeerUpdates};
 use crate::util::{lock, now_ms};
 
 const PROBE_RETRY: Duration = Duration::from_secs(60);
@@ -189,32 +191,65 @@ async fn reconcile_config(
     Ok(())
 }
 
-/// Streams local lease changes to in-sync peers in batches.
-pub async fn lease_push_loop(
+pub async fn push_loop(
     state: Arc<AppState>,
     client: Arc<PeerClient>,
-    mut updates: LeaseUpdates,
+    mut updates: PeerUpdates,
 ) -> Result<()> {
     let mut batch = Vec::new();
     while updates.recv_many(&mut batch, usize::MAX).await > 0 {
-        let leases = Arc::new(std::mem::take(&mut batch));
-        let mut pushes = JoinSet::new();
-        for url in state.ha.in_sync_urls() {
-            let client = client.clone();
-            let leases = leases.clone();
-            pushes.spawn(async move {
-                let result = client.push_leases(&url, &leases).await;
-                (url, result)
-            });
-        }
-        for (url, result) in pushes.join_all().await {
-            if let Err(e) = result {
-                warn!("lease push to {url} failed: {e:#}");
-                state
-                    .ha
-                    .mark_out_of_sync(&url, format!("lease push: {e:#}"));
+        let mut leases = Vec::new();
+        let mut removed = Vec::new();
+        for update in batch.drain(..) {
+            match update {
+                PeerUpdate::Lease(lease) => leases.push(lease),
+                PeerUpdate::DeviceRemoved(mac) => removed.push(mac),
             }
+        }
+        // Leases first: peers keep devices that are online as far as they know.
+        if !leases.is_empty() {
+            push_leases(&state, &client, leases).await;
+        }
+        if !removed.is_empty() {
+            push_removed_devices(&state, &client, removed).await;
         }
     }
     Ok(())
+}
+
+async fn push_leases(state: &AppState, client: &Arc<PeerClient>, leases: Vec<Lease>) {
+    let leases = Arc::new(leases);
+    let mut pushes = JoinSet::new();
+    for url in state.ha.in_sync_urls() {
+        let client = client.clone();
+        let leases = leases.clone();
+        pushes.spawn(async move {
+            let result = client.push_leases(&url, &leases).await;
+            (url, result)
+        });
+    }
+    for (url, result) in pushes.join_all().await {
+        if let Err(e) = result {
+            warn!("lease push to {url} failed: {e:#}");
+            state
+                .ha
+                .mark_out_of_sync(&url, format!("lease push: {e:#}"));
+        }
+    }
+}
+
+/// Not repeated for peers that miss it; the device can be removed there as well.
+async fn push_removed_devices(state: &AppState, client: &Arc<PeerClient>, macs: Vec<MacAddr>) {
+    let macs = Arc::new(macs);
+    let mut pushes = JoinSet::new();
+    for url in state.ha.in_sync_urls() {
+        let client = client.clone();
+        let macs = macs.clone();
+        pushes.spawn(async move {
+            if let Err(e) = client.push_removed_devices(&url, &macs).await {
+                warn!("device removal on {url} failed: {e:#}");
+            }
+        });
+    }
+    pushes.join_all().await;
 }

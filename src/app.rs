@@ -23,7 +23,7 @@ type Services = JoinSet<Result<()>>;
 pub async fn run(config_path: PathBuf, config: Config) -> Result<()> {
     std::fs::create_dir_all(&config.node.state_dir)
         .with_context(|| format!("creating {}", config.node.state_dir.display()))?;
-    let (state, lease_updates) = AppState::new(config_path, config)?;
+    let (state, peer_updates) = AppState::new(config_path, config)?;
     let config = state.config();
     info!("starting {} as {:?}", config.node.name, config.node.role);
     if !config.shared.admin.is_set() {
@@ -50,17 +50,13 @@ pub async fn run(config_path: PathBuf, config: Config) -> Result<()> {
             cluster.client_config()?,
         )?);
         services.spawn(ha::sync::heartbeat_loop(state.clone(), peers.clone()));
-        services.spawn(ha::sync::lease_push_loop(
-            state.clone(),
-            peers,
-            lease_updates,
-        ));
+        services.spawn(ha::sync::push_loop(state.clone(), peers, peer_updates));
         if config.node.discovery {
             services.spawn(ha::discovery_loop(state.clone(), key));
         }
     } else {
-        // Nobody to push leases to; sending into the closed channel costs nothing.
-        drop(lease_updates);
+        // Nobody to push changes to; sending into the closed channel costs nothing.
+        drop(peer_updates);
         services.spawn(ha::sync::standalone_loop(state.clone()));
     }
     services.spawn(persist_leases(state.clone()));
