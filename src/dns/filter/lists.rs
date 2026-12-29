@@ -22,7 +22,7 @@ const RETRY_AFTER_FAILURE: Duration = Duration::from_secs(600);
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(60);
 const MAX_LIST_BYTES: usize = 64 << 20;
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, schemars::JsonSchema)]
 pub struct ListStatus {
     pub url: String,
     pub rules: usize,

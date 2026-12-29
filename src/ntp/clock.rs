@@ -11,7 +11,7 @@ const DRIFT_PPM: f64 = 15.0;
 /// After this long without an upstream sync we report ourselves unsynchronised.
 pub const MAX_SYNC_AGE_SECS: f64 = 86_400.0;
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, schemars::JsonSchema)]
 pub struct SyncInfo {
     pub source: String,
     pub stratum: u8,

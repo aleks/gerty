@@ -50,7 +50,7 @@ impl Outcome {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, Serialize)]
+#[derive(Clone, Copy, Debug, Default, Serialize, schemars::JsonSchema)]
 pub struct Counts {
     pub total: u64,
     pub forwarded: u64,
@@ -203,7 +203,7 @@ pub struct QueryStats {
     totals: [AtomicU64; Outcome::ALL.len()],
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, schemars::JsonSchema)]
 pub struct HourCounts {
     pub hour: u64,
     pub total: u64,

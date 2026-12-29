@@ -52,7 +52,7 @@ pub enum Outcome {
     Failed(String),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum SourceState {
     Pending,
@@ -188,7 +188,7 @@ fn kiss_text(code: [u8; 4]) -> String {
         .to_string()
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, schemars::JsonSchema)]
 pub struct SourceView {
     /// The configured server or pool name.
     pub name: String,

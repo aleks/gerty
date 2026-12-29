@@ -30,7 +30,7 @@ pub struct PeerInfo {
 
 /// Where a node serves DNS and NTP, with wildcards replaced by the addresses they stand for.
 /// Nodes that predate it report none.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct ServiceAddrs {
     pub dns: Vec<SocketAddr>,
     pub ntp: Vec<SocketAddr>,

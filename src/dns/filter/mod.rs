@@ -122,7 +122,7 @@ impl FilterEngine {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum SourceInfo {
     Allowlist,

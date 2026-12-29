@@ -7,12 +7,18 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 const CLUSTER: &str = "cluster";
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, schemars::JsonSchema)]
+#[schemars(untagged)]
 pub enum Servers {
     /// In this order; none means the answering node itself.
     Listed(Vec<Ipv4Addr>),
     /// Every node that serves it in the subnet, as the answering node sees the cluster.
+    #[schemars(schema_with = "cluster_schema")]
     Cluster,
+}
+
+fn cluster_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    schemars::json_schema!({"type": "string", "const": CLUSTER})
 }
 
 impl Default for Servers {

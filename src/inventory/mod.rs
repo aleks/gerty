@@ -27,13 +27,14 @@ const RETRY_DELAY: Duration = Duration::from_secs(60);
 /// Bounds memory and the file when a host on the network keeps inventing MAC addresses.
 const MAX_DEVICES: usize = 10_000;
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct Device {
     pub mac: MacAddr,
     pub first_seen: u64,
     pub last_seen: u64,
     pub ip: Ipv4Addr,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "String")]
     pub hostname: Option<String>,
 }
 

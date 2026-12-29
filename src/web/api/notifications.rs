@@ -9,7 +9,7 @@ use crate::config::{EventKind, NotificationsConfig, NtfyConfig, PushoverConfig, 
 use crate::state::AppState;
 use crate::web::error::{ApiError, ApiResult};
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct NotificationSettings {
     revision: u64,
@@ -38,7 +38,7 @@ impl NotificationSettings {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 pub struct TestResult {
     service: &'static str,
     error: Option<String>,

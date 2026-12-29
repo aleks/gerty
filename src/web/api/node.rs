@@ -15,7 +15,7 @@ use crate::tls::{check_files, generated_cert_path};
 use crate::util::ipv4_interfaces;
 use crate::web::error::ApiResult;
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 pub struct NodeSettings {
     name: String,
     role: Role,
@@ -38,7 +38,7 @@ pub struct NodeSettings {
     peer_secret: SecretSource,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "lowercase")]
 enum SecretSource {
     Env,
@@ -46,22 +46,26 @@ enum SecretSource {
     Unset,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 struct Interface {
     name: String,
     addresses: Vec<String>,
     in_subnet: bool,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct NodeEdit {
     role: Role,
     interfaces: Option<Vec<String>>,
     peers: Vec<String>,
     discovery: bool,
+    #[schemars(range(min = 1))]
     heartbeat_secs: u64,
+    /// Must be greater than heartbeat_secs.
+    #[schemars(range(min = 2))]
     failover_secs: u64,
+    /// IP address and port, e.g. 0.0.0.0:8067 or [::]:8067.
     web_listen: SocketAddr,
     dns_listen: Vec<SocketAddr>,
     ntp_listen: Vec<SocketAddr>,
@@ -69,9 +73,11 @@ pub struct NodeEdit {
     tls_key: Option<PathBuf>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Pin {
+    /// HTTPS origin of a peer (no path, credentials, query or fragment).
+    #[schemars(url)]
     url: String,
 }
 

@@ -24,7 +24,13 @@ use crate::state::AppState;
 use crate::util::now_secs;
 use crate::web::error::ApiResult;
 
-#[derive(Serialize)]
+#[derive(serde::Deserialize, schemars::JsonSchema)]
+pub struct MacPath {
+    #[schemars(with = "crate::mac::MacAddr")]
+    mac: String,
+}
+
+#[derive(Serialize, schemars::JsonSchema)]
 pub struct Status {
     node: String,
     role: Role,
@@ -40,7 +46,7 @@ pub struct Status {
     services: ServiceAddrs,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 pub struct Revision {
     revision: u64,
 }

@@ -17,7 +17,7 @@ use crate::web::error::{ApiError, ApiResult};
 
 const TOP_ENTRIES: usize = 10;
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 pub struct Stats {
     counts: Counts,
     avg_upstream_ms: Option<f64>,
@@ -29,13 +29,13 @@ pub struct Stats {
     cache: CacheStatus,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 struct Ranked {
     name: String,
     count: u64,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 struct RankedClient {
     ip: IpAddr,
     name: Option<String>,
@@ -79,12 +79,12 @@ fn client_name(state: &AppState, config: &Config, ip: IpAddr) -> Option<String> 
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, schemars::JsonSchema)]
 pub struct CheckQuery {
     name: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 #[serde(tag = "result", rename_all = "snake_case")]
 pub enum Check {
     Rewritten { answers: Vec<String> },

@@ -6,6 +6,21 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
 pub struct MacAddr(pub [u8; 6]);
 
+impl schemars::JsonSchema for MacAddr {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "MacAddr".into()
+    }
+
+    fn json_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        let pattern = if generator.contract().is_serialize() {
+            "^([0-9a-f]{2}:){5}[0-9a-f]{2}$"
+        } else {
+            "^([:.\\-]*[0-9a-fA-F]){12}[:.\\-]*$"
+        };
+        schemars::json_schema!({"type": "string", "pattern": pattern, "examples": ["aa:bb:cc:dd:ee:ff"]})
+    }
+}
+
 impl MacAddr {
     pub fn from_slice(bytes: &[u8]) -> Option<Self> {
         bytes.get(..6)?.try_into().ok().map(MacAddr)

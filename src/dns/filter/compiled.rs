@@ -37,7 +37,7 @@ fn domain_set(entries: &[String]) -> DomainSet {
     builder.build()
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, schemars::JsonSchema)]
 pub struct ListCounts {
     pub rules: usize,
     pub unsupported: usize,

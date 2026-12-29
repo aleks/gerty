@@ -62,7 +62,7 @@ impl Peer {
     }
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, schemars::JsonSchema)]
 pub struct PeerView {
     pub url: String,
     pub configured: bool,

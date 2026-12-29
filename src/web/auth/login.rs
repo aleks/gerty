@@ -14,7 +14,7 @@ use crate::state::AppState;
 use crate::util::now_secs;
 use crate::web::assets;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, schemars::JsonSchema)]
 pub struct Login {
     user: String,
     password: String,

@@ -34,7 +34,7 @@ pub struct Vendors {
     status: RwLock<VendorStatus>,
 }
 
-#[derive(Clone, Debug, Default, Serialize)]
+#[derive(Clone, Debug, Default, Serialize, schemars::JsonSchema)]
 pub struct VendorStatus {
     pub prefixes: usize,
     pub updated_at: Option<u64>,

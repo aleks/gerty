@@ -44,7 +44,7 @@ struct Entry {
     size: usize,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, schemars::JsonSchema)]
 pub struct CacheStatus {
     pub entries: usize,
     pub used_bytes: usize,

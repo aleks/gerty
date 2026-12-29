@@ -24,12 +24,25 @@ pub use node::{NodeConfig, Role};
 pub use notifications::{EventKind, NotificationsConfig, NtfyConfig, PushoverConfig};
 pub use reservations::{Reservation, Reservations};
 pub use servers::Servers;
+pub(crate) use shared::cidr_schema;
 pub use shared::{DhcpConfig, DnsConfig, Meta, NtpConfig, SharedConfig, Subnet};
 pub use upstream::{DNS_PORT, Forward, Host, Upstream, UpstreamStrategy};
+pub(crate) use validate::{MAX_BLOCKED_TTL, MAX_UPDATE_HOURS, MIN_LEASE_SECS};
 
 use crate::util::atomic_write;
 
 pub const EXAMPLE: &str = include_str!("../../config.example.toml");
+
+/// `skip_serializing_if = "Option::is_none"` accepts null on input but omits it on output.
+fn omit_none<T: schemars::JsonSchema>(
+    generator: &mut schemars::SchemaGenerator,
+) -> schemars::Schema {
+    if generator.contract().is_serialize() {
+        generator.subschema_for::<T>()
+    } else {
+        generator.subschema_for::<Option<T>>()
+    }
+}
 
 /// `node` stays on this machine; `shared` is replicated to every peer.
 #[derive(Clone, Debug, Serialize, Deserialize)]

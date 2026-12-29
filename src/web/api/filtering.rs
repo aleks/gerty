@@ -13,12 +13,14 @@ use crate::util::now_secs;
 use crate::web::error::ApiResult;
 
 /// Everything about filtering that is edited as a form; protection has its own endpoint.
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct FilterSettings {
     revision: u64,
     blocking_mode: BlockingMode,
+    #[schemars(range(max = crate::config::MAX_BLOCKED_TTL))]
     blocked_ttl: u32,
+    #[schemars(range(min = 1, max = crate::config::MAX_UPDATE_HOURS))]
     update_hours: u32,
     lists: Vec<FilterList>,
     allowlist: Vec<String>,
@@ -76,7 +78,7 @@ pub async fn replace(
     .await
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 pub struct FilterStatus {
     enabled: bool,
     paused_until: Option<u64>,
@@ -99,10 +101,13 @@ pub async fn status(State(state): State<Arc<AppState>>) -> Json<FilterStatus> {
 const MAX_PAUSE_SECS: u32 = 86_400;
 
 /// `enabled: true` resumes; `false` with `pause_secs` pauses; `false` alone switches blocking off.
-#[derive(Deserialize)]
+#[derive(Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(extend("if" = {"properties":{"enabled":{"const":false}}},
+                  "then" = {"properties":{"pause_secs":{"minimum":1,"maximum":MAX_PAUSE_SECS}}}))]
 pub struct Protection {
     enabled: bool,
+    /// When disabling protection, pause for 1 to 86400 seconds instead of disabling indefinitely.
     pause_secs: Option<u32>,
 }
 

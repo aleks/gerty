@@ -39,7 +39,9 @@ impl FilteringConfig {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum BlockingMode {
     /// `0.0.0.0` / `::` for address queries, an empty answer otherwise.
@@ -48,7 +50,7 @@ pub enum BlockingMode {
     NxDomain,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct FilterList {
     pub name: String,
@@ -58,7 +60,7 @@ pub struct FilterList {
 }
 
 /// Answers `domain` (or `*.domain`) with an IP address or a CNAME target.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Rewrite {
     pub domain: String,

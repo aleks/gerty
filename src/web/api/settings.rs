@@ -11,10 +11,11 @@ use crate::web::error::ApiResult;
 
 /// Shared configuration without reservations, filtering and notifications, which have their own
 /// endpoints.
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Settings {
     revision: u64,
+    #[schemars(range(min = crate::config::MIN_LEASE_SECS))]
     lease_secs: u32,
     subnets: Vec<Subnet>,
     dns: DnsConfig,
@@ -23,10 +24,11 @@ pub struct Settings {
 }
 
 /// Only the hash of the token is kept, so it is sent when replaced and otherwise reported as set.
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 struct MetricsSettings {
     enabled: bool,
+    /// Use at least 16 printable ASCII characters without spaces. Empty keeps the current token.
     #[serde(default, skip_serializing)]
     token: String,
     #[serde(default)]

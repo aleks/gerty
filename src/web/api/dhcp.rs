@@ -9,19 +9,20 @@ use serde::{Deserialize, Serialize};
 use crate::dhcp::{Candidate, Cluster, Service};
 use crate::state::AppState;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, schemars::JsonSchema)]
 pub struct ServersQuery {
+    #[schemars(schema_with = "crate::config::cidr_schema")]
     cidr: Ipv4Net,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 pub struct ServersPreview {
     answering: String,
     dns: ServicePreview,
     ntp: ServicePreview,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, schemars::JsonSchema)]
 struct ServicePreview {
     answering_serves: bool,
     /// `None` for relayed subnets.

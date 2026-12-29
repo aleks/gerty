@@ -62,7 +62,7 @@ impl SharedConfig {
 }
 
 /// Version stamp deciding which peer holds the newest shared config.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Meta {
     pub revision: u64,
@@ -110,9 +110,20 @@ impl DhcpConfig {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub(crate) fn cidr_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    schemars::json_schema!({
+        "type": "string",
+        "description": "IPv4 subnet in CIDR notation.",
+        "examples": ["192.168.1.0/24"],
+        "pattern": r"^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(3[0-2]|[12]?[0-9])$"
+    })
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Subnet {
+    /// DHCP subnets must have a prefix length of at most 30.
+    #[schemars(schema_with = "cidr_schema")]
     pub cidr: Ipv4Net,
     pub pool_start: Ipv4Addr,
     pub pool_end: Ipv4Addr,
@@ -123,8 +134,11 @@ pub struct Subnet {
     #[serde(default)]
     pub ntp_servers: Servers,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(schema_with = "super::omit_none::<String>")]
     pub domain: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(schema_with = "super::omit_none::<u32>")]
+    #[schemars(range(min = super::validate::MIN_LEASE_SECS))]
     pub lease_secs: Option<u32>,
 }
 
@@ -142,7 +156,7 @@ impl Subnet {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 pub struct DnsConfig {
     pub domain: String,
@@ -155,6 +169,7 @@ pub struct DnsConfig {
     /// Plain DNS servers used to look up the hostnames of encrypted upstreams.
     pub bootstrap: Vec<IpAddr>,
     /// 0 disables caching.
+    #[schemars(range(max = super::validate::MAX_CACHE_MIB))]
     pub cache_size_mib: u32,
 }
 
@@ -183,14 +198,17 @@ impl DnsConfig {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 pub struct NtpConfig {
     pub upstreams: Vec<String>,
     /// Each pool name contributes several of the servers it resolves to.
     pub pools: Vec<String>,
     /// Shortest poll interval; it grows towards `max_poll_secs` while the time is stable.
+    #[schemars(range(min = super::validate::MIN_POLL_SECS, max = super::validate::MAX_POLL_SECS))]
     pub poll_secs: u64,
+    /// Must be at least poll_secs.
+    #[schemars(range(min = super::validate::MIN_POLL_SECS, max = super::validate::MAX_POLL_SECS))]
     pub max_poll_secs: u64,
 }
 

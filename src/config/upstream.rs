@@ -19,8 +19,24 @@ pub enum Upstream {
     Https(String),
 }
 
+impl schemars::JsonSchema for Upstream {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "Upstream".into()
+    }
+
+    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        schemars::json_schema!({
+            "type": "string",
+            "description": "Resolver address or udp://, tcp://, tls:// or https:// URL.",
+            "examples": ["9.9.9.9", "tls://dns.quad9.net"]
+        })
+    }
+}
+
 /// Which upstream answers a query. Upstreams that just failed come last with every strategy.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum UpstreamStrategy {
     /// The one with the lowest latency; now and then another, to keep its latency known.
@@ -43,7 +59,7 @@ impl UpstreamStrategy {
 }
 
 /// Sends a domain and its subdomains to their own resolvers, e.g. a router's local zone.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Forward {
     pub domain: String,
