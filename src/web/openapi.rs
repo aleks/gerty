@@ -13,6 +13,9 @@ use serde_json::{Value, json};
 use super::{api, auth, error::ApiError};
 use crate::state::AppState;
 
+#[cfg(test)]
+mod tests;
+
 macro_rules! routes {
     ($serve:ident, $describe:ident; $($method:ident $path:literal => $handler:path, $id:literal, $summary:literal;)*) => {
         pub(super) fn $serve() -> Router<Arc<AppState>> {
