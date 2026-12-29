@@ -83,7 +83,8 @@ Files, backups, upgrades and moving the primary: see [docs/operations.md](docs/o
 | **Cluster** | **Time** |
 | ![Cluster](docs/screenshots/cluster.png) | ![Time](docs/screenshots/time.png) |
 
-Scripts can use the UI's JSON API with the same login, see [docs/api.md](docs/api.md).
+Scripts can use the UI's API with the same login. See the [API guide](docs/api.md) and
+[OpenAPI 3.1 specification](docs/openapi.json).
 
 ## Upstreams and cache
 

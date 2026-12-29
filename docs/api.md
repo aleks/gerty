@@ -1,10 +1,12 @@
 # API
 
-The web UI uses a JSON API at `https://<node>:8067/api/`, which scripts can use too. Changes to leases, devices, reservations and settings reach the other nodes like edits in the UI.
+The web UI uses the API at `https://<node>:8067/api/`, which scripts can use too. Changes to leases, devices, reservations and settings reach the other nodes like edits in the UI.
+
+The [OpenAPI 3.1 specification](openapi.json) lists the operations, parameters, request and response types, and errors. Use `https://<node>:8067` as the base URL; paths already include `/api`. Bodies are JSON unless specified otherwise.
 
 ## Authentication
 
-HTTP basic auth with the `[admin]` login, or the cookie from `POST /api/login` with `{"user": …, "password": …}`:
+Use HTTP Basic auth with the `[admin]` login, or the `gerty_session` cookie from `POST /api/login` with `{"user": …, "password": …}`. Login and logout (`POST /api/logout`) return `204` and set or clear the cookie.
 
 ```sh
 curl -k -u admin:… https://dhcp1.lan:8067/api/leases
@@ -16,7 +18,7 @@ Browsers may only send changes from gerty's own pages. Tools like curl send no `
 
 ## Errors
 
-Failed requests get `400` or `404` with a plain-text message.
+Errors normally have a plain-text body. `400` indicates an invalid request or rejected edit, `404` a missing lease or device. Missing or incorrect credentials return `401`, cross-site changes `403`, and lockouts `429` with `Retry-After` in seconds. If password verification is busy, `503` has no body. Body extractors can also reject oversized requests (`413`), non-JSON content types on JSON endpoints (`415`) and JSON with incorrect field types or missing required fields (`422`).
 
 ## Revisions
 
@@ -28,6 +30,8 @@ curl -k -u admin:… https://dhcp1.lan:8067/api/settings > settings.json
 curl -k -u admin:… -X PUT -H 'Content-Type: application/json' \
   --data @settings.json https://dhcp1.lan:8067/api/settings
 ```
+
+`GET /api/config` and `PUT /api/config` use the whole shared configuration as TOML (`text/plain`), without a revision check. The password and metrics token come out empty and stay unchanged if left empty. `PUT` returns a JSON revision.
 
 ## Endpoints
 
@@ -65,3 +69,30 @@ curl -k -u admin:… -X PUT -H 'Content-Type: application/json' \
   -d '{"mac": "aa:bb:cc:dd:ee:ff", "ip": "192.168.1.20", "hostname": "printer"}' \
   https://dhcp1.lan:8067/api/reservations
 ```
+
+## Updating the API
+
+Register public handlers in the `admin` or `sessions` table in `src/web/openapi.rs`. Each entry supplies the method, path, handler, unique operation ID and summary to the router and exporter. Use named structs for path and query parameters. Derive `schemars::JsonSchema` on wire types and describe custom Serde representations explicitly. Aide infers typed responses; update `document_http` for middleware, raw responses and endpoint-specific status codes.
+
+On Linux, from the repository root:
+
+```sh
+cargo run --locked --example openapi > docs/openapi.json
+git diff -- docs/openapi.json
+cargo test --locked --lib web::openapi
+npx --yes @redocly/cli@2.99.0 lint --extends=spec docs/openapi.json
+```
+
+On macOS, run the Cargo commands in a Linux container. For example, to regenerate:
+
+```sh
+docker run --rm -v "$PWD:/src" -w /src \
+  -v gerty-openapi-target:/src/target \
+  -v gerty-openapi-reg:/usr/local/cargo/registry \
+  -e CARGO_PROFILE_DEV_DEBUG=0 rust:1-trixie \
+  cargo run --locked -j2 --example openapi > docs/openapi.json
+```
+
+The generator needs no running service, configuration or credentials. `Input` schemas describe deserialization separately from the serialized responses. Review the diff and commit the generated file with the code. Don't edit it by hand.
+
+CI checks freshness, exercises each operation against the real router and validates the document. For a stale file, regenerate it. For a contract failure, check the handler, Serde attributes and schema overrides. Add a successful request for each new operation and cases for new response variants in `src/web/openapi/tests.rs`.
