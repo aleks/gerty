@@ -5,6 +5,7 @@ edition = "2024"
 license = "MIT"
 
 [dependencies]
+aide = { version = "0.15.1", features = ["axum-json", "axum-query", "axum-tokio"] }
 anyhow = "1.0.105"
 argon2 = "0.6.0"
 axum = "0.8.9"
