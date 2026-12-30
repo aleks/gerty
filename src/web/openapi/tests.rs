@@ -1,17 +1,20 @@
 use std::collections::BTreeSet;
 use std::net::SocketAddr;
 
+use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::{ConnectInfo, MatchedPath, Request};
 use axum::http::HeaderMap;
 use axum::http::header::{AUTHORIZATION, CONTENT_TYPE, COOKIE, RETRY_AFTER, SET_COOKIE};
 use axum::middleware::{Next, from_fn};
 use axum::response::Response;
+use serde_json::{Value, json};
 use tower::ServiceExt;
 
-use super::*;
+use super::openapi;
 use crate::config::{Config, EXAMPLE, Rewrite};
 use crate::leases::{Lease, LeaseState};
+use crate::state::AppState;
 use crate::util::now_secs;
 
 #[test]
@@ -180,7 +183,7 @@ async fn router_matches_contract() {
         updated_by: String::new(),
     });
     let mut client = Client {
-        app: super::super::router(state).layer(from_fn(capture_path)),
+        app: crate::web::router(state).layer(from_fn(capture_path)),
         spec: openapi(),
         seen: BTreeSet::new(),
         headers: HeaderMap::new(),

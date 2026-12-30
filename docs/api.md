@@ -72,7 +72,7 @@ curl -k -u admin:… -X PUT -H 'Content-Type: application/json' \
 
 ## Updating the API
 
-Register public handlers in the `admin` or `sessions` table in `src/web/openapi.rs`. Each entry supplies the method, path, handler, unique operation ID and summary to the router and exporter. Use named structs for path and query parameters. Derive `schemars::JsonSchema` on wire types and describe custom Serde representations explicitly. Aide infers typed responses; update `document_http` for middleware, raw responses and endpoint-specific status codes.
+Register public handlers in the `admin` or `sessions` table in `src/web/openapi/routes.rs`. Each entry supplies the method, path, handler, unique operation ID and summary to the router and exporter. Use named structs for path and query parameters. Derive `schemars::JsonSchema` on wire types and describe custom Serde representations explicitly. Aide infers typed responses; update `document_http` in `src/web/openapi/responses.rs` for middleware, raw responses and endpoint-specific status codes.
 
 On Linux, from the repository root:
 

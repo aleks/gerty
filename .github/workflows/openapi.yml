@@ -17,7 +17,7 @@ jobs:
       - name: Check public route registration
         run: |
           if git grep -nE '"/api(/|")' -- src/web/mod.rs; then
-            echo "::error::Register public API paths in src/web/openapi.rs so Axum and Aide see the same handlers."
+            echo "::error::Register public API paths in src/web/openapi/routes.rs so Axum and Aide see the same handlers."
             exit 1
           fi
       - name: Check the committed specification and exercise the Axum router
