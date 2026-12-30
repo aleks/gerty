@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 
 use crate::state::AppState;
-use crate::web::openapi::openapi;
+use crate::web::openapi::spec::openapi;
 use crate::web::router;
 
 async fn capture_path(path: MatchedPath, request: Request, next: Next) -> Response {

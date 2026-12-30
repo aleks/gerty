@@ -9,4 +9,4 @@ mod session;
 pub use admin::admin;
 pub use metrics::metrics;
 pub use peer::peer;
-pub use session::{COOKIE_NAME, SessionKey};
+pub use session::SessionKey;

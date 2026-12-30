@@ -1,18 +1,19 @@
 use std::sync::Arc;
 
+#[cfg(test)]
 use aide::axum::ApiRouter;
 use axum::Router;
 
 use crate::state::AppState;
 use crate::web::{api, auth};
 
-/// `$describe` is separate so that serving requests doesn't build schemas.
 macro_rules! routes {
     ($serve:ident, $describe:ident; $($method:ident $path:literal => $handler:path, $id:literal, $summary:literal;)*) => {
         pub fn $serve() -> Router<Arc<AppState>> {
             Router::new()$(.route($path, axum::routing::$method($handler)))*
         }
 
+        #[cfg(test)]
         fn $describe() -> ApiRouter<Arc<AppState>> {
             ApiRouter::new()$(.api_route_with($path, aide::axum::routing::$method($handler), |mut item| {
                 let op = item.inner_mut().$method.as_mut().unwrap();
@@ -61,6 +62,7 @@ routes! {
     put "/api/config" => api::config::replace, "replaceConfig", "Replace shared TOML without checking the revision; empty password and metrics token preserve existing values";
 }
 
+#[cfg(test)]
 pub fn docs() -> ApiRouter<Arc<AppState>> {
     admin_docs().merge(session_docs())
 }

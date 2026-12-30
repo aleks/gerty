@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use client::Client;
 
-use super::openapi;
+use super::spec::openapi;
 use crate::config::{Config, EXAMPLE, Rewrite};
 use crate::leases::{Lease, LeaseState};
 use crate::state::AppState;

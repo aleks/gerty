@@ -26,7 +26,6 @@ use crate::ha::protocol::{CONFIG_PATH, LEASES_PATH, MAX_BODY, REMOVED_DEVICES_PA
 use crate::state::AppState;
 
 pub use auth::SessionKey;
-pub use openapi::openapi;
 
 /// Pages of the UI; each serves the same document, which opens the page named by its path.
 pub const PAGES: [&str; 10] = [
