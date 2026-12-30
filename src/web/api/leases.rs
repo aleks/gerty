@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use axum::Json;
 use axum::extract::{Path, Query, State};
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::Revision;
@@ -13,23 +14,23 @@ use crate::state::AppState;
 use crate::util::{is_valid_hostname, now_secs};
 use crate::web::error::{ApiError, ApiResult};
 
-#[derive(Serialize, schemars::JsonSchema)]
+#[derive(Serialize, JsonSchema)]
 pub struct LeaseList {
     now: u64,
     leases: Vec<Lease>,
 }
 
-#[derive(Serialize, schemars::JsonSchema)]
+#[derive(Serialize, JsonSchema)]
 pub struct Released {
     released: Ipv4Addr,
 }
 
-#[derive(Deserialize, schemars::JsonSchema)]
+#[derive(Deserialize, JsonSchema)]
 pub struct LeasePath {
     ip: Ipv4Addr,
 }
 
-#[derive(Deserialize, schemars::JsonSchema)]
+#[derive(Deserialize, JsonSchema)]
 pub struct ListQuery {
     /// Include expired and released leases.
     #[serde(default)]

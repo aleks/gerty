@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use axum::Json;
 use axum::extract::State;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::{Revision, commit, expect_revision};
@@ -11,7 +12,7 @@ use crate::web::error::ApiResult;
 
 /// Shared configuration without reservations, filtering and notifications, which have their own
 /// endpoints.
-#[derive(Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Settings {
     revision: u64,
@@ -24,7 +25,7 @@ pub struct Settings {
 }
 
 /// Only the hash of the token is kept, so it is sent when replaced and otherwise reported as set.
-#[derive(Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 struct MetricsSettings {
     enabled: bool,

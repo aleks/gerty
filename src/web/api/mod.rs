@@ -13,7 +13,8 @@ use std::sync::Arc;
 
 use axum::Json;
 use axum::extract::State;
-use serde::Serialize;
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
 
 use crate::config::{Meta, Role, SharedConfig};
 use crate::ha::{self, PeerView, ServiceAddrs};
@@ -24,13 +25,13 @@ use crate::state::AppState;
 use crate::util::now_secs;
 use crate::web::error::ApiResult;
 
-#[derive(serde::Deserialize, schemars::JsonSchema)]
+#[derive(Deserialize, JsonSchema)]
 pub struct MacPath {
     #[schemars(with = "crate::mac::MacAddr")]
     mac: String,
 }
 
-#[derive(Serialize, schemars::JsonSchema)]
+#[derive(Serialize, JsonSchema)]
 pub struct Status {
     node: String,
     role: Role,
@@ -46,7 +47,7 @@ pub struct Status {
     services: ServiceAddrs,
 }
 
-#[derive(Serialize, schemars::JsonSchema)]
+#[derive(Serialize, JsonSchema)]
 pub struct Revision {
     revision: u64,
 }

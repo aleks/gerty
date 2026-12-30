@@ -14,6 +14,7 @@ use std::io::ErrorKind;
 use std::path::Path;
 
 use anyhow::{Context, Result};
+use schemars::{JsonSchema, Schema, SchemaGenerator};
 use serde::{Deserialize, Serialize};
 
 pub use admin::AdminConfig;
@@ -34,9 +35,7 @@ use crate::util::atomic_write;
 pub const EXAMPLE: &str = include_str!("../../config.example.toml");
 
 /// `skip_serializing_if = "Option::is_none"` accepts null on input but omits it on output.
-fn omit_none<T: schemars::JsonSchema>(
-    generator: &mut schemars::SchemaGenerator,
-) -> schemars::Schema {
+fn omit_none<T: JsonSchema>(generator: &mut SchemaGenerator) -> Schema {
     if generator.contract().is_serialize() {
         generator.subschema_for::<T>()
     } else {

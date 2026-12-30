@@ -4,6 +4,7 @@ mod table;
 
 use std::net::Ipv4Addr;
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 pub use store::LeaseStore;
@@ -11,7 +12,7 @@ pub use table::LeaseTable;
 
 use crate::mac::MacAddr;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum LeaseState {
     Active,
@@ -19,7 +20,7 @@ pub enum LeaseState {
     Declined,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Lease {
     pub ip: Ipv4Addr,
     pub mac: MacAddr,

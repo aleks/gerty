@@ -2,6 +2,7 @@ use std::net::{IpAddr, Ipv4Addr};
 
 use anyhow::Result;
 use ipnet::Ipv4Net;
+use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -62,7 +63,7 @@ impl SharedConfig {
 }
 
 /// Version stamp deciding which peer holds the newest shared config.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Meta {
     pub revision: u64,
@@ -110,8 +111,8 @@ impl DhcpConfig {
     }
 }
 
-pub(crate) fn cidr_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-    schemars::json_schema!({
+pub(crate) fn cidr_schema(_: &mut SchemaGenerator) -> Schema {
+    json_schema!({
         "type": "string",
         "description": "IPv4 subnet in CIDR notation.",
         "examples": ["192.168.1.0/24"],
@@ -119,7 +120,7 @@ pub(crate) fn cidr_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema
     })
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Subnet {
     /// DHCP subnets must have a prefix length of at most 30.
@@ -156,7 +157,7 @@ impl Subnet {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 pub struct DnsConfig {
     pub domain: String,
@@ -198,7 +199,7 @@ impl DnsConfig {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 pub struct NtpConfig {
     pub upstreams: Vec<String>,

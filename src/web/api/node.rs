@@ -6,6 +6,7 @@ use std::sync::Arc;
 use anyhow::ensure;
 use axum::Json;
 use axum::extract::State;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::config::{Config, Role};
@@ -15,7 +16,7 @@ use crate::tls::{check_files, generated_cert_path};
 use crate::util::ipv4_interfaces;
 use crate::web::error::ApiResult;
 
-#[derive(Serialize, schemars::JsonSchema)]
+#[derive(Serialize, JsonSchema)]
 pub struct NodeSettings {
     name: String,
     role: Role,
@@ -38,7 +39,7 @@ pub struct NodeSettings {
     peer_secret: SecretSource,
 }
 
-#[derive(Serialize, schemars::JsonSchema)]
+#[derive(Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 enum SecretSource {
     Env,
@@ -46,14 +47,14 @@ enum SecretSource {
     Unset,
 }
 
-#[derive(Serialize, schemars::JsonSchema)]
+#[derive(Serialize, JsonSchema)]
 struct Interface {
     name: String,
     addresses: Vec<String>,
     in_subnet: bool,
 }
 
-#[derive(Deserialize, schemars::JsonSchema)]
+#[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct NodeEdit {
     role: Role,
@@ -73,7 +74,7 @@ pub struct NodeEdit {
     tls_key: Option<PathBuf>,
 }
 
-#[derive(Deserialize, schemars::JsonSchema)]
+#[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Pin {
     /// HTTPS origin of a peer (no path, credentials, query or fragment).

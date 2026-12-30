@@ -7,6 +7,7 @@ use std::sync::RwLock;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use tokio::sync::Notify;
 use tracing::warn;
@@ -27,7 +28,7 @@ const RETRY_DELAY: Duration = Duration::from_secs(60);
 /// Bounds memory and the file when a host on the network keeps inventing MAC addresses.
 const MAX_DEVICES: usize = 10_000;
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Device {
     pub mac: MacAddr,
     pub first_seen: u64,

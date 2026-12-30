@@ -4,25 +4,26 @@ use std::sync::Arc;
 use axum::Json;
 use axum::extract::{Query, State};
 use ipnet::Ipv4Net;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::dhcp::{Candidate, Cluster, Service};
 use crate::state::AppState;
 
-#[derive(Deserialize, schemars::JsonSchema)]
+#[derive(Deserialize, JsonSchema)]
 pub struct ServersQuery {
     #[schemars(schema_with = "crate::config::cidr_schema")]
     cidr: Ipv4Net,
 }
 
-#[derive(Serialize, schemars::JsonSchema)]
+#[derive(Serialize, JsonSchema)]
 pub struct ServersPreview {
     answering: String,
     dns: ServicePreview,
     ntp: ServicePreview,
 }
 
-#[derive(Serialize, schemars::JsonSchema)]
+#[derive(Serialize, JsonSchema)]
 struct ServicePreview {
     answering_serves: bool,
     /// `None` for relayed subnets.
