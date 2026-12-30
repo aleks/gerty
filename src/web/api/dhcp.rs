@@ -26,7 +26,7 @@ pub struct ServersPreview {
 #[derive(Serialize, JsonSchema)]
 struct ServicePreview {
     answering_serves: bool,
-    /// `None` for relayed subnets.
+    /// `null` for relayed subnets.
     answering_addr: Option<Ipv4Addr>,
     cluster: Vec<Candidate>,
 }

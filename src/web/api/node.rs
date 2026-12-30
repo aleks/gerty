@@ -20,7 +20,7 @@ use crate::web::error::ApiResult;
 pub struct NodeSettings {
     name: String,
     role: Role,
-    /// `None`: every interface with an address in a subnet.
+    /// `null`: every interface with an address in a subnet.
     interfaces: Option<Vec<String>>,
     available: Vec<Interface>,
     dhcp_listening_on: Vec<String>,
@@ -58,6 +58,7 @@ struct Interface {
 #[serde(deny_unknown_fields)]
 pub struct NodeEdit {
     role: Role,
+    /// Omitted or `null`: every interface with an address in a subnet.
     interfaces: Option<Vec<String>>,
     peers: Vec<String>,
     discovery: bool,
@@ -70,7 +71,9 @@ pub struct NodeEdit {
     web_listen: SocketAddr,
     dns_listen: Vec<SocketAddr>,
     ntp_listen: Vec<SocketAddr>,
+    /// Omitted or `null`: the generated certificate.
     tls_cert: Option<PathBuf>,
+    /// Set together with `tls_cert`.
     tls_key: Option<PathBuf>,
 }
 

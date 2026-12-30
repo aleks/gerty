@@ -55,6 +55,7 @@ pub struct NtfyConfig {
     pub server: String,
     /// Anyone who knows the topic can read it, so it should be hard to guess.
     pub topic: String,
+    /// Omitted or empty: no token, a saved one is removed.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub token: String,
 }
