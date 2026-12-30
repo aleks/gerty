@@ -15,7 +15,7 @@ After a change, run the tests and commit the result:
 cargo test --locked --lib web::openapi
 ```
 
-They fail when `docs/openapi.json` is out of date, and regenerate it. Don't edit it by hand.
+They fail when `docs/openapi.json` is out of date, and regenerate it. Don't edit it by hand. Bumping gerty's version changes it too.
 
 They also send requests to every operation and check them against the spec. New operations need a successful request in `src/web/openapi/tests/scenarios.rs`, new response variants a case of their own.
 
