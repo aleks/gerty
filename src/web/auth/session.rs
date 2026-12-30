@@ -9,7 +9,7 @@ use sha2::Sha256;
 use crate::config::AdminConfig;
 use crate::util::atomic_write;
 
-pub(crate) const COOKIE_NAME: &str = "gerty_session";
+pub const COOKIE_NAME: &str = "gerty_session";
 pub const LIFETIME_SECS: u64 = 30 * 86_400;
 const KEY_FILE: &str = "session.key";
 const KEY_LEN: usize = 32;

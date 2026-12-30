@@ -14,13 +14,13 @@ use crate::dns::filter::{Pattern, Scope};
 use crate::dns::zone::is_within;
 use crate::util::is_valid_hostname;
 
-pub(crate) const MIN_LEASE_SECS: u32 = 60;
+pub const MIN_LEASE_SECS: u32 = 60;
 const SMALLEST_SUBNET_PREFIX: u8 = 30;
-pub(crate) const MAX_UPDATE_HOURS: u32 = 24 * 30;
+pub const MAX_UPDATE_HOURS: u32 = 24 * 30;
 pub(super) const MAX_CACHE_MIB: u32 = 1024;
 /// Far beyond any real number of edits, and still exact as a JavaScript number.
 const MAX_REVISION: u64 = 1 << 53;
-pub(crate) const MAX_BLOCKED_TTL: u32 = 86_400;
+pub const MAX_BLOCKED_TTL: u32 = 86_400;
 const MAX_COMMENT_CHARS: usize = 200;
 pub(super) const MIN_POLL_SECS: u64 = 16;
 pub(super) const MAX_POLL_SECS: u64 = 86_400;

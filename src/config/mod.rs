@@ -25,10 +25,9 @@ pub use node::{NodeConfig, Role};
 pub use notifications::{EventKind, NotificationsConfig, NtfyConfig, PushoverConfig};
 pub use reservations::{Reservation, Reservations};
 pub use servers::Servers;
-pub(crate) use shared::cidr_schema;
-pub use shared::{DhcpConfig, DnsConfig, Meta, NtpConfig, SharedConfig, Subnet};
+pub use shared::{DhcpConfig, DnsConfig, Meta, NtpConfig, SharedConfig, Subnet, cidr_schema};
 pub use upstream::{DNS_PORT, Forward, Host, Upstream, UpstreamStrategy};
-pub(crate) use validate::{MAX_BLOCKED_TTL, MAX_UPDATE_HOURS, MIN_LEASE_SECS};
+pub use validate::{MAX_BLOCKED_TTL, MAX_UPDATE_HOURS, MIN_LEASE_SECS};
 
 use crate::util::atomic_write;
 

@@ -111,7 +111,7 @@ impl DhcpConfig {
     }
 }
 
-pub(crate) fn cidr_schema(_: &mut SchemaGenerator) -> Schema {
+pub fn cidr_schema(_: &mut SchemaGenerator) -> Schema {
     json_schema!({
         "type": "string",
         "description": "IPv4 subnet in CIDR notation.",
