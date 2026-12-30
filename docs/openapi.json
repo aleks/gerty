@@ -3050,12 +3050,12 @@
         "operationId": "listLeases",
         "parameters": [
           {
-            "description": "Include expired and released leases.",
+            "description": "Include expired, released and declined leases.",
             "in": "query",
             "name": "all",
             "schema": {
               "default": false,
-              "description": "Include expired and released leases.",
+              "description": "Include expired, released and declined leases.",
               "type": "boolean"
             },
             "style": "form"

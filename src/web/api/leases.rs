@@ -32,7 +32,7 @@ pub struct LeasePath {
 
 #[derive(Deserialize, JsonSchema)]
 pub struct ListQuery {
-    /// Include expired and released leases.
+    /// Include expired, released and declined leases.
     #[serde(default)]
     all: bool,
 }
