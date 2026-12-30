@@ -109,11 +109,10 @@ pub async fn notifications(client: &mut Client) {
     client
         .call("POST", "/api/notifications/test", Some(body.clone()), 400)
         .await;
-    // A local ntfy stand-in exercises the per-service result without sending a notification.
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
-    let stub = Router::new().route("/", axum::routing::post(|| async {}));
-    let task = tokio::spawn(async move { axum::serve(listener, stub).await.unwrap() });
+    let ntfy = Router::new().route("/", axum::routing::post(|| async {}));
+    let task = tokio::spawn(async move { axum::serve(listener, ntfy).await.unwrap() });
     let mut test = body;
     test["ntfy"] = json!({"enabled":true, "server":url, "topic":"test"});
     let results = client

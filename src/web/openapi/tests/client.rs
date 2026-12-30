@@ -16,14 +16,12 @@ use crate::state::AppState;
 use crate::web::openapi::openapi;
 use crate::web::router;
 
-// Use the path Axum actually matched, including its parameter names.
 async fn capture_path(path: MatchedPath, request: Request, next: Next) -> Response {
     let mut response = next.run(request).await;
     response.extensions_mut().insert(path);
     response
 }
 
-/// Checks every request and response against the spec.
 pub struct Client {
     app: Router,
     pub spec: Value,

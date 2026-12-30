@@ -21,8 +21,7 @@ pub fn generate(contract: Contract) -> Value {
     serde_json::to_value(api).unwrap()
 }
 
-/// Copy only reachable schemas, keeping request and response names distinct even
-/// when Serde uses the same Rust type (defaults, omitted fields, write-only secrets).
+/// `prefix` keeps input and output apart: serde can treat the same type differently in each.
 pub fn collect(value: &mut Value, source: &Value, schemas: &mut Value, prefix: &str) {
     match value {
         Value::Object(object) => {

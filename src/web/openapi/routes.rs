@@ -1,6 +1,3 @@
-//! One route table for Axum and Aide. Only the offline exporter builds schemas;
-//! serving requests doesn't need a second router or an OpenAPI document.
-
 use std::sync::Arc;
 
 use aide::axum::ApiRouter;
@@ -9,6 +6,7 @@ use axum::Router;
 use crate::state::AppState;
 use crate::web::{api, auth};
 
+/// `$describe` is separate so that serving requests doesn't build schemas.
 macro_rules! routes {
     ($serve:ident, $describe:ident; $($method:ident $path:literal => $handler:path, $id:literal, $summary:literal;)*) => {
         pub fn $serve() -> Router<Arc<AppState>> {

@@ -14,7 +14,6 @@ use crate::util::now_secs;
 
 const SPEC: &str = "docs/openapi.json";
 
-/// Rewrites a stale spec, so that it only needs to be committed.
 #[test]
 fn committed_spec_is_current() {
     let expected = format!("{}\n", serde_json::to_string_pretty(&openapi()).unwrap());

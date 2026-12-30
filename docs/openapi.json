@@ -1025,7 +1025,6 @@
             "type": "boolean"
           },
           "pause_secs": {
-            "description": "When disabling protection, pause for 1 to 86400 seconds instead of disabling indefinitely.",
             "format": "uint32",
             "minimum": 0,
             "type": [

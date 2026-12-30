@@ -108,7 +108,6 @@ const MAX_PAUSE_SECS: u32 = 86_400;
                   "then" = {"properties":{"pause_secs":{"minimum":1,"maximum":MAX_PAUSE_SECS}}}))]
 pub struct Protection {
     enabled: bool,
-    /// When disabling protection, pause for 1 to 86400 seconds instead of disabling indefinitely.
     pause_secs: Option<u32>,
 }
 

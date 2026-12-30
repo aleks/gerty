@@ -13,7 +13,6 @@ use schemas::{collect, generate};
 
 use super::auth;
 
-/// Generate the public API without starting listeners or loading configuration.
 pub fn openapi() -> Value {
     let mut input = generate(Contract::Deserialize);
     let mut output = generate(Contract::Serialize);
