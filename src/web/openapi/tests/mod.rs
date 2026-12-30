@@ -12,14 +12,16 @@ use crate::leases::{Lease, LeaseState};
 use crate::state::AppState;
 use crate::util::now_secs;
 
+const SPEC: &str = "docs/openapi.json";
+
+/// Rewrites a stale spec, so that it only needs to be committed.
 #[test]
 fn committed_spec_is_current() {
     let expected = format!("{}\n", serde_json::to_string_pretty(&openapi()).unwrap());
-    let actual = std::fs::read_to_string("docs/openapi.json").unwrap();
-    assert!(
-        actual == expected,
-        "Run cargo run --locked --example openapi > docs/openapi.json"
-    );
+    if std::fs::read_to_string(SPEC).unwrap_or_default() != expected {
+        std::fs::write(SPEC, expected).unwrap();
+        panic!("{SPEC} was out of date and has been regenerated, commit it");
+    }
 }
 
 fn test_state(dir: &Path) -> Arc<AppState> {

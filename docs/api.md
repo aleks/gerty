@@ -74,25 +74,18 @@ curl -k -u admin:… -X PUT -H 'Content-Type: application/json' \
 
 Register public handlers in the `admin` or `sessions` table in `src/web/openapi/routes.rs`. Each entry supplies the method, path, handler, unique operation ID and summary to the router and exporter. Use named structs for path and query parameters. Derive `schemars::JsonSchema` on wire types and describe custom Serde representations explicitly. Aide infers typed responses; update `document_http` in `src/web/openapi/responses.rs` for middleware, raw responses and endpoint-specific status codes.
 
-On Linux, from the repository root:
+After a change, run the tests and commit the result:
 
 ```sh
-cargo run --locked --example openapi > docs/openapi.json
-git diff -- docs/openapi.json
 cargo test --locked --lib web::openapi
+```
+
+They fail when `docs/openapi.json` is out of date, and regenerate it. Don't edit it by hand.
+
+They also send requests to every operation and check them against the spec. New operations need a successful request in `src/web/openapi/tests/scenarios.rs`, new response variants a case of their own.
+
+CI runs the same tests and validates the document:
+
+```sh
 npx --yes @redocly/cli@2.99.0 lint --extends=spec docs/openapi.json
 ```
-
-On macOS, run the Cargo commands in a Linux container. For example, to regenerate:
-
-```sh
-docker run --rm -v "$PWD:/src" -w /src \
-  -v gerty-openapi-target:/src/target \
-  -v gerty-openapi-reg:/usr/local/cargo/registry \
-  -e CARGO_PROFILE_DEV_DEBUG=0 rust:1-trixie \
-  cargo run --locked -j2 --example openapi > docs/openapi.json
-```
-
-The generator needs no running service, configuration or credentials. `Input` schemas describe deserialization separately from the serialized responses. Review the diff and commit the generated file with the code. Don't edit it by hand.
-
-CI checks freshness, exercises each operation against the real router and validates the document. For a stale file, regenerate it. For a contract failure, check the handler, Serde attributes and schema overrides. Add a successful request for each new operation and cases for new response variants in `src/web/openapi/tests.rs`.
